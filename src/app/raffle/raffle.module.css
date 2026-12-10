@@ -128,7 +128,8 @@
 }
 
 .headerNames {
-  font-family: "Playfair Display", serif;
+
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 600;
   font-size: clamp(1.75rem, 4.2vw, 3.1rem);
   line-height: 1.15;
@@ -143,7 +144,7 @@
   font-family: "Montserrat", system-ui, sans-serif;
   font-size: clamp(0.7rem, 1.2vw, 0.85rem);
   letter-spacing: 0.3em;
-  text-transform: uppercase;
+  /* text-transform: uppercase; */
   color: var(--gold);
   margin: 0.8rem 0 0;
   visibility: hidden;
@@ -212,8 +213,8 @@
 }
 
 .overlayLogo {
-  height: 110px;
-  width: 160px;
+  width: 260px;
+  height: 180px;
   margin-bottom: 0.5rem;
 }
 
@@ -237,10 +238,10 @@
 .congrats {
   color: var(--gold);
   font-size: clamp(1rem, 1.8vw, 1.3rem);
-  font-family: "Montserrat", system-ui, sans-serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: 0.38em;
-  text-transform: uppercase;
+  /* text-transform: uppercase; */
   margin: 0 0 1.6rem;
 }
 
@@ -267,7 +268,7 @@
 
 .winnerName {
   color: #fff;
-  font-family: "Playfair Display", serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2rem, 6vw, 4.25rem);
   font-weight: 600;
   margin: 0;

@@ -23,7 +23,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const SORTABLE_FIELDS = new Set(["name", "email", "group", "position", "timestamp"]);
+const SORTABLE_FIELDS = new Set(["name", "email", "group", "position", "timestamp", "prize", "batchNumber"]);
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -40,6 +40,9 @@ export async function GET(req: NextRequest) {
           { name: { contains: search, mode: "insensitive" as const } },
           { email: { contains: search, mode: "insensitive" as const } },
           { group: { contains: search, mode: "insensitive" as const } },
+          { position: { contains: search, mode: "insensitive" as const } },
+          { prize: { contains: search, mode: "insensitive" as const } },
+          // { batchNumber: { contains: search, mode: "insensitive" as const } },
         ],
       }
     : {};

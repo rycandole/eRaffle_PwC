@@ -16,11 +16,15 @@ type Winner = {
   email: string;
   group: string | null;
   position: string | null;
+  batchNumber: number | null;
+  prize: string | null;
+
 };
 
 export default function UploadPage() {
   const [view, setView] = useState<"participants" | "winners">("participants");
   const [refreshToken, setRefreshToken] = useState(0);
+  const [winnersRefreshToken, setWinnersRefreshToken] = useState(0);
   const [participantTotal, setParticipantTotal] = useState(0);
   const [winnerTotal, setWinnerTotal] = useState(0);
   const uploadRef = useRef<UploadPanelHandle>(null);
@@ -60,6 +64,9 @@ export default function UploadPage() {
         ),
     },
     { key: "position", label: "Position", sortable: true },
+    { key: "batchNumber", label: "Batch number", sortable: true },
+    { key: "prize", label: "Prize", sortable: true },
+
   ];
 
   return (
@@ -75,12 +82,45 @@ export default function UploadPage() {
               { value: "winners", label: "Winners" },
             ]}
           />
-          <Link
-            href="/raffle"
-            className="inline-flex items-center gap-2 rounded-lg bg-pwc-yellow px-4 py-2 text-sm font-semibold text-pwc-black shadow-sm hover:bg-pwc-tangerine"
-          >
-            🎲 Draw raffle
-          </Link>
+          {/* <div>
+            <Link
+              href="/raffle"
+              className="inline-flex items-center gap-2 rounded-lg bg-pwc-yellow px-4 py-2 text-sm font-semibold text-pwc-black shadow-sm hover:bg-pwc-tangerine"
+            >
+              🎲 Main draw
+            </Link>
+              <Link
+              href="/eraffle-multi-draw"
+              className="inline-flex items-center gap-2 rounded-lg bg-pwc-yellow px-4 py-2 text-sm font-semibold text-pwc-black shadow-sm hover:bg-pwc-tangerine"
+            >
+              🎲 Pre draw
+            </Link>            
+          </div> */}
+<div className="flex items-center gap-3">
+  <Link
+    href="/raffle"
+    target="_blank"
+    rel="noopener noreferrer"
+
+    className="group inline-flex items-center gap-2 rounded-xl bg-pwc-yellow px-5 py-2.5 text-sm font-semibold text-pwc-black shadow-sm ring-1 ring-black/5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-pwc-tangerine hover:shadow-md active:translate-y-0"
+  >
+    <span className="transition-transform duration-200 group-hover:rotate-12">🏆</span>
+    Main draw
+  </Link>
+
+  <Link
+    href="/eraffle-multi-draw"
+    target="_blank"
+    rel="noopener noreferrer"
+
+    className="group inline-flex items-center gap-2 rounded-xl border border-[#EDEDED] bg-white px-5 py-2.5 text-sm font-semibold text-[#464646] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pwc-yellow hover:bg-pwc-yellow/10 hover:text-pwc-black hover:shadow-md active:translate-y-0"
+  >
+    <span className="transition-transform duration-200 group-hover:rotate-12">🎁</span>
+    Pre draw
+  </Link>
+</div>
+
+
         </div>
 
         {/* Section header: title + count badge + contextual actions */}
@@ -139,12 +179,24 @@ export default function UploadPage() {
               </button>
             </>
           ) : (
-            <Link
-              href="/api/winners/download"
-              className="rounded-lg bg-[#D04A02] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#EB8C00]"
-            >
-              ⭳ Download winners CSV
-            </Link>
+            <>
+              <button
+                type="button"
+                onClick={() => setWinnersRefreshToken((t) => t + 1)}
+                className="rounded-lg border border-[#EDEDED] bg-white px-3 py-2 text-sm font-medium text-[#464646] transition-colors hover:bg-[#FAFAFA]"
+              >
+                ↻ Refresh
+              </button>            
+              <Link
+                href="/api/winners/download"
+                className="rounded-lg bg-[#D04A02] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#EB8C00]"
+              >
+                ⭳ Download winners CSV
+              </Link>            
+            
+            </>
+
+
           )}
         </div>
         </div>
@@ -162,6 +214,7 @@ export default function UploadPage() {
             defaultSort={{ by: "name", dir: "asc" }}
             searchPlaceholder="Search name or email"
             refreshToken={refreshToken}
+
             emptyLabel="No participants yet — upload a CSV to get started."
             onTotalChange={setParticipantTotal}
             rowActions={{
@@ -206,6 +259,8 @@ export default function UploadPage() {
             searchPlaceholder="Search name or email"
             emptyLabel="No winners drawn yet."
             onTotalChange={setWinnerTotal}
+            refreshToken={winnersRefreshToken}   // 👈 new
+
             rowActions={{
               exportHeaders: ["timestamp", "name", "email", "group", "position"],
               exportRow: (row) => ({

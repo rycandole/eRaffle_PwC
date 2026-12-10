@@ -39,7 +39,7 @@ export function DataTable<T extends { id: number | string }>({
   title,
   columns,
   fetchUrl,
-  pageSize = 8,
+  pageSize = 20,
   searchPlaceholder = "Search…",
   defaultSort,
   refreshToken,
@@ -167,6 +167,7 @@ export function DataTable<T extends { id: number | string }>({
   }
 
   async function handleConfirmRowDelete() {
+    console.log(pendingDelete)
     if (!pendingDelete || !rowActions) return;
     setDeleting(true);
     setActionError(null);
@@ -187,6 +188,7 @@ export function DataTable<T extends { id: number | string }>({
   }
 
   async function handleConfirmDeleteAll() {
+    
     if (!bulkDelete) return;
     setDeleting(true);
     setActionError(null);

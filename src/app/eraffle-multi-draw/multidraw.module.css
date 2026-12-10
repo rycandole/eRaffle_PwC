@@ -1,37 +1,11 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .page {
   min-height: 100vh;
   background: #f6f6fb;
-  padding: 32px 16px;
+  padding: 32px 64px;
 }
 
 .container {
-  max-width: 980px;
+  /* max-width: 980px; */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -114,7 +88,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 16px;
-  align-items: end;
+  align-items: center;
 }
 
 .formGroup {
@@ -181,7 +155,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(340px, 1.4fr);
+  /* grid-template-columns: minmax(260px, 1fr) minmax(340px, 1.4fr); */
+  grid-template-columns: minmax(355px, 1.4fr) minmax(180px, .8fr);
   gap: 20px;
 }
 
@@ -189,6 +164,7 @@
   .formRow {
     grid-template-columns: 1fr;
   }
+
   .grid {
     grid-template-columns: 1fr;
   }
@@ -291,13 +267,27 @@
   border-radius: 999px;
 }
 
-.winnerList {
+/* .winnerList {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 4px 0 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 480px;
+  overflow-y: auto;
+} */
+
+.winnerList {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  gap: 8px;
+  max-height: 480px;
+  overflow-y: auto;
 }
 
 .winnerListItem {
@@ -307,6 +297,8 @@
   border: 1px solid #eee;
   border-radius: 10px;
   padding: 10px 12px;
+  min-width: 0;
+
 }
 
 .winnerName {
@@ -318,6 +310,8 @@
 .winnerEmail {
   font-size: 12px;
   color: #6b7280;
+  overflow-wrap: anywhere;
+
 }
 
 .winnerGroup {
@@ -328,6 +322,8 @@
 
 .tableWrapper {
   overflow-x: auto;
+  max-height: 480px;
+
 }
 
 .table {
@@ -378,45 +374,49 @@
   gap: 4px;
 }
 
+.drawCardHeader {
+  position: relative;
+}
 
+.tipsWrapper {
+  position: relative;
+  margin-left: auto;
+  flex-shrink: 0;
+}
 
+.tipsTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f1fb;
+  color: #6d5bd0;
+  border: none;
+  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+  cursor: help;
+}
 
+.tipsPopover {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  width: 520px;
+  margin: 0;
+  padding: 14px 16px 14px 32px;
+  background: #f3f1fb;
+  border: 1px solid #e2defa;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  color: #4b5563;
+  font-size: 13px;
+  flex-direction: column;
+  gap: 6px;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+.tipsWrapper:hover .tipsPopover,
+.tipsWrapper:focus-within .tipsPopover {
+  display: flex;
+}

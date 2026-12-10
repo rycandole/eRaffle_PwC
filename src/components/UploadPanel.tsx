@@ -136,7 +136,7 @@ export const UploadPanel = forwardRef<UploadPanelHandle, { onUploaded: () => voi
 
         <ConfirmModal
           open={confirmOpen}
-          title="Upload participants?"
+          title="Upload participants"
           description={
             <>
               You&apos;re about to upload <strong>{pendingFile?.name}</strong>

@@ -11,7 +11,7 @@ import type { User } from "@prisma/client";
 import Confetti from "@/components/Confetti";
 import styles from "./raffle.module.css";
 import Image from "next/image";
-import Logo from "@/utilities/image/logo_pwc.png";
+import Logo from "@/utilities/image/PwC_logo_rgb_colour_rev.png";
 
 const CYCLE_INTERVAL_MS = 100;
 const SUSPENSE_MS = 0; // "Drawing…" hold before group is revealed
@@ -252,7 +252,7 @@ export default function RafflePage() {
           </div>
         </div>
 
-        <p className={styles.overlayTagline}>People. Possibilities. A Brighter Tomorrow.</p>
+        {/* <p className={styles.overlayTagline}>People. Possibilities. A Brighter Tomorrow.</p> */}
 
         <svg
           onClick={closeOverlay}
@@ -312,7 +312,7 @@ export default function RafflePage() {
           </div>
         </div>
 
-        <p className={styles.tagline}>People. Possibilities. A Brighter Tomorrow.</p>
+        {/* <p className={styles.tagline}>People. Possibilities. A Brighter Tomorrow.</p> */}
       </div>
     </>
   );

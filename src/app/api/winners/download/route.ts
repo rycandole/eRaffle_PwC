@@ -9,13 +9,15 @@ export async function GET() {
   const winners = await prisma.userWinner.findMany({ orderBy: { timestamp: "desc" } });
 
   const csv = toCsv(
-    ["timestamp", "name", "email", "group", "position"],
+    ["timestamp", "name", "email", "group", "position", 'batchNumber', "prize"],
     winners.map((w) => ({
       timestamp: w.timestamp.toISOString(),
       name: w.name,
       email: w.email,
       group: w.group ?? "",
       position: w.position ?? "",
+      batchNumber: String(w.batchNumber ?? ""),
+      prize: w.prize ?? "",
     }))
   );
 
