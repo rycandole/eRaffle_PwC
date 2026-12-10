@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS "tblUserWinner" (
     "email"      VARCHAR(255) NOT NULL,
     "group"      VARCHAR(100),
     "position"   VARCHAR(100)
+    -- "prize"      VARCHAR(255)
+    -- "batchNumber" INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_tbluserwinner_email ON "tblUserWinner" ("email");

@@ -104,7 +104,7 @@ export default function MultiDrawPage() {
   const [loadingPool, setLoadingPool] = useState(true);
   const [poolError, setPoolError] = useState<string | null>(null);
 
-  const [numWinners, setNumWinners] = useState(1);
+  const [numWinners, setNumWinners] = useState("");
   const [prize, setPrize] = useState("");
 
   const [drawing, setDrawing] = useState(false);
@@ -115,6 +115,19 @@ export default function MultiDrawPage() {
   const [showConfetti, setShowConfetti] = useState(false);
 
   const [previousWinners, setPreviousWinners] = useState<WinnerRecord[]>([]);
+
+  // Derived values
+  const numWinnersValue = parseInt(numWinners, 10);
+  const isNumWinnersValid =
+    !Number.isNaN(numWinnersValue) &&
+    numWinnersValue >= 1 &&
+    numWinnersValue <= pool.length;
+  const canDraw =
+    isNumWinnersValid &&
+    prize.trim() !== "" &&
+    !drawing &&
+    !loadingPool &&
+    pool.length > 0;
 
   const loadPool = useCallback(async () => {
     try {
@@ -149,68 +162,129 @@ export default function MultiDrawPage() {
     loadPreviousWinners();
   }, [loadPool, loadPreviousWinners]);
 
-  const handleNumWinnersChange = (value: number) => {
+  // const handleNumWinnersChange = (value: number) => {
+  //   if (Number.isNaN(value)) return;
+  //   const clamped = Math.min(Math.max(value, 1), Math.max(pool.length, 1));
+  //   setNumWinners(clamped);
+  // };
+  const handleNumWinnersChange = (raw: string) => {
+    if (raw === "") {
+      setNumWinners("");
+      return;
+    }
+    const value = parseInt(raw, 10);
     if (Number.isNaN(value)) return;
     const clamped = Math.min(Math.max(value, 1), Math.max(pool.length, 1));
-    setNumWinners(clamped);
+    setNumWinners(String(clamped));
   };
 
-  const pickWinners = useCallback(async () => {
-    setDrawError(null);
 
-    if (pool.length === 0) {
-      setDrawError("No participants left to draw from.");
-      return;
+  // const pickWinners = useCallback(async () => {
+  //   setDrawError(null);
+
+  //   if (pool.length === 0) {
+  //     setDrawError("No participants left to draw from.");
+  //     return;
+  //   }
+  //   if (!prize.trim()) {
+  //     setDrawError("Please enter a prize before drawing.");
+  //     return;
+  //   }
+  //   if (numWinners < 1 || numWinners > pool.length) {
+  //     setDrawError(`Number of winners must be between 1 and ${pool.length}.`);
+  //     return;
+  //   }
+
+  //   setDrawing(true);
+  //   setShowConfetti(false);
+
+  //   // Unbiased sampling without replacement
+  //   const selected = shuffle(pool).slice(0, numWinners);
+
+  //   try {
+  //     const res = await fetch("/api/multi-draw", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         winnerIds: selected.map((u) => u.id),
+  //         prize: prize.trim(),
+  //       }),
+  //     });
+
+  //     if (!res.ok) {
+  //       const errBody = await res.json().catch(() => ({}));
+  //       throw new Error(errBody?.error ?? "Failed to save winners");
+  //     }
+
+  //     const data = await res.json();
+
+  //     setCurrentWinners(selected);
+  //     setCurrentBatch(data.batchNumber);
+  //     setCurrentPrize(prize.trim());
+  //     // setShowConfetti(true);
+
+  //     // Remove winners from pool so they can't be drawn again
+  //     const remaining = pool.filter((u) => !selected.some((w) => w.id === u.id));
+  //     setPool(remaining);
+
+  //     await loadPreviousWinners();
+  //   } catch (err) {
+  //     console.error("Failed to draw winners:", err);
+  //     setDrawError(err instanceof Error ? err.message : "Failed to draw winners.");
+  //   } finally {
+  //     setDrawing(false);
+  //   }
+  // }, [pool, prize, numWinners, loadPreviousWinners]);
+
+
+const pickWinners = useCallback(async () => {
+  setDrawError(null);
+
+  if (!canDraw) return;
+
+  setDrawing(true);
+  setShowConfetti(false);
+
+  // Unbiased sampling without replacement
+  const selected = shuffle(pool).slice(0, numWinnersValue);
+
+  try {
+    const res = await fetch("/api/multi-draw", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        winnerIds: selected.map((u) => u.id),
+        prize: prize.trim(),
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody?.error ?? "Failed to save winners");
     }
-    if (!prize.trim()) {
-      setDrawError("Please enter a prize before drawing.");
-      return;
-    }
-    if (numWinners < 1 || numWinners > pool.length) {
-      setDrawError(`Number of winners must be between 1 and ${pool.length}.`);
-      return;
-    }
 
-    setDrawing(true);
-    setShowConfetti(false);
+    const data = await res.json();
 
-    // Unbiased sampling without replacement
-    const selected = shuffle(pool).slice(0, numWinners);
+    setCurrentWinners(selected);
+    setCurrentBatch(data.batchNumber);
+    setCurrentPrize(prize.trim());
+    // setShowConfetti(true);
 
-    try {
-      const res = await fetch("/api/multi-draw", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          winnerIds: selected.map((u) => u.id),
-          prize: prize.trim(),
-        }),
-      });
+    // Remove winners from pool so they can't be drawn again
+    setPool((prev) => prev.filter((u) => !selected.some((w) => w.id === u.id)));
 
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        throw new Error(errBody?.error ?? "Failed to save winners");
-      }
+    // Reset the form back to its initial empty state
+    setNumWinners("");
+    setPrize("");
 
-      const data = await res.json();
-
-      setCurrentWinners(selected);
-      setCurrentBatch(data.batchNumber);
-      setCurrentPrize(prize.trim());
-      // setShowConfetti(true);
-
-      // Remove winners from pool so they can't be drawn again
-      const remaining = pool.filter((u) => !selected.some((w) => w.id === u.id));
-      setPool(remaining);
-
-      await loadPreviousWinners();
-    } catch (err) {
-      console.error("Failed to draw winners:", err);
-      setDrawError(err instanceof Error ? err.message : "Failed to draw winners.");
-    } finally {
-      setDrawing(false);
-    }
-  }, [pool, prize, numWinners, loadPreviousWinners]);
+    await loadPreviousWinners();
+  } catch (err) {
+    console.error("Failed to draw winners:", err);
+    setDrawError(err instanceof Error ? err.message : "Failed to draw winners.");
+  } finally {
+    setDrawing(false);
+  }
+}, [canDraw, pool, prize, numWinnersValue, loadPreviousWinners]);
 
   return (
     <div className={styles.page}>
@@ -219,7 +293,7 @@ export default function MultiDrawPage() {
       <div className={styles.container}>
         <header className={styles.header}>
           <div>
-            <h1 className={styles.title}>E-Raffle</h1>
+            <h1 className={styles.title}>Multiple draw</h1>
             <p className={styles.subtitle}>Randomly pick winners from your participants.</p>
           </div>
           <div className={styles.participantsBadge}>
@@ -233,62 +307,71 @@ export default function MultiDrawPage() {
         </header>
 
         <section className={styles.drawCard}>
-          <div className={styles.drawCardHeader}>
-            <div className={styles.iconBox}>
-              <GiftIcon />
-            </div>
-            <div>
-              <h2 className={styles.drawCardTitle}>Draw a Winner</h2>
-              <p className={styles.drawCardSubtitle}>
-                Set how many winners to pick and specify the prize, then click the button to draw.
-              </p>
-            </div>
+      <div className={styles.drawCardHeader}>
+        <div className={styles.iconBox}>
+          <GiftIcon />
+        </div>
+        <div>
+          <h2 className={styles.drawCardTitle}>Draw a Winner</h2>
+          <p className={styles.drawCardSubtitle}>
+            Set how many winners to pick and specify the prize, then click the button to draw.
+          </p>
+        </div>
+
+        <div className={styles.tipsWrapper}>
+          <button type="button" className={styles.tipsTrigger} aria-label="Show tips">
+            <InfoIcon />
+          </button>
+          <ul className={styles.tipsPopover}>
+            <li>You can draw multiple winners at once by setting a higher number.</li>
+            <li>Each draw will select unique participants (no duplicates).</li>
+            <li>Make sure you have participants added before drawing.</li>
+          </ul>
+        </div>
+      </div>
+        <div className={styles.formRow}>
+          <div className={styles.formGroup}>
+            <label className={styles.label} htmlFor="numWinners">
+              Number of winners
+            </label>
+            <input
+              id="numWinners"
+              type="number"
+              min={1}
+              max={Math.max(pool.length, 1)}
+              placeholder="e.g. 3"
+              value={numWinners}
+              onChange={(e) => handleNumWinnersChange(e.target.value)}
+              className={styles.numberInput}
+              disabled={drawing || pool.length === 0}
+            />
+            <p className={styles.hint}>How many participants will win?</p>
           </div>
 
-          <div className={styles.formRow}>
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="numWinners">
-                Number of winners
-              </label>
-              <input
-                id="numWinners"
-                type="number"
-                min={1}
-                max={Math.max(pool.length, 1)}
-                value={numWinners}
-                onChange={(e) => handleNumWinnersChange(parseInt(e.target.value, 10))}
-                className={styles.numberInput}
-                disabled={drawing || pool.length === 0}
-              />
-              <p className={styles.hint}>How many participants will win?</p>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label} htmlFor="prize">
-                Prize
-              </label>
-              <input
-                id="prize"
-                type="text"
-                placeholder="e.g. Gift Card, T-Shirt, Laptop, etc."
-                value={prize}
-                onChange={(e) => setPrize(e.target.value)}
-                className={styles.textInput}
-                disabled={drawing}
-              />
-              <p className={styles.hint}>What prize will they receive?</p>
-            </div>
-
-            <button
-              type="button"
-              className={styles.pickButton}
-              onClick={pickWinners}
-              disabled={drawing || loadingPool || pool.length === 0}
-            >
-              <DiceIcon />
-              {drawing ? "Drawing…" : "Pick Winner"}
-            </button>
+          <div className={styles.formGroup}>
+            <label className={styles.label} htmlFor="prize">
+              Prize
+            </label>
+            <input
+              id="prize"
+              type="text"
+              placeholder="e.g. Gift Card, T-Shirt, Laptop, etc."
+              value={prize}
+              onChange={(e) => setPrize(e.target.value)}
+              className={styles.textInput}
+              disabled={drawing}
+            />
+            <p className={styles.hint}>What prize will they receive?</p>
           </div>
+          <button
+            type="button"
+            className={styles.pickButton}
+            onClick={pickWinners}
+            disabled={!canDraw}
+          >
+            {drawing ? "Drawing…" : "Pick Winner"}
+          </button>
+        </div>
 
           {(poolError || drawError) && (
             <p className={styles.errorText}>{poolError ?? drawError}</p>
@@ -310,13 +393,20 @@ export default function MultiDrawPage() {
                   started.
                 </p>
               </div>
+              
             ) : (
               <div className={styles.winnerResult}>
-                <div className={styles.winnerMeta}>
+                {/* <div className={styles.winnerMeta}>
                   <span className={styles.winnerPrize}>🏆 {currentPrize}</span>
                   {currentBatch !== null && (
                     <span className={styles.winnerBatch}>Batch #{currentBatch}</span>
                   )}
+                </div> */}
+                <div className={styles.winnerMeta}>
+                  {currentBatch !== null && (
+                    <span className={styles.winnerBatch}>Batch #{currentBatch}</span>
+                  )}
+                  <span className={styles.winnerPrize}>🏆 Prize: {currentPrize}</span>
                 </div>
                 <ul className={styles.winnerList}>
                   {currentWinners.map((w) => (
@@ -324,6 +414,8 @@ export default function MultiDrawPage() {
                       <span className={styles.winnerName}>{w.name}</span>
                       <span className={styles.winnerEmail}>{w.email}</span>
                       {w.group && <span className={styles.winnerGroup}>{w.group}</span>}
+                      {/* <span className={styles.winnerEmail}>{w.prize}</span> */}
+
                     </li>
                   ))}
                 </ul>
@@ -350,20 +442,16 @@ export default function MultiDrawPage() {
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th>#</th>
                       <th>Name</th>
-                      <th>Email</th>
                       <th>Prize</th>
-                      <th>Batch #</th>
+                      <th>Batch</th>
                       <th>Drawn At</th>
                     </tr>
                   </thead>
                   <tbody>
                     {previousWinners.map((w, i) => (
                       <tr key={w.id}>
-                        <td>{i + 1}</td>
                         <td>{w.name}</td>
-                        <td>{w.email}</td>
                         <td>{w.prize ?? "—"}</td>
                         <td>{w.batchNumber ?? "—"}</td>
                         <td>{new Date(w.timestamp).toLocaleString()}</td>
@@ -374,18 +462,6 @@ export default function MultiDrawPage() {
               </div>
             )}
           </div>
-        </section>
-
-        <section className={styles.tipsBox}>
-          <div className={styles.tipsHeader}>
-            <InfoIcon />
-            <span>Tips</span>
-          </div>
-          <ul className={styles.tipsList}>
-            <li>You can draw multiple winners at once by setting a higher number.</li>
-            <li>Each draw will select unique participants (no duplicates).</li>
-            <li>Make sure you have participants added before drawing.</li>
-          </ul>
         </section>
       </div>
     </div>
